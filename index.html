@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCHIVE ZERO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Cormorant+Garamond:wght@400;600;700&display=swap');
+
+*{box-sizing:border-box}
+body{
+ margin:0;background:#11100e;color:#ded5c1;
+ font-family:'Cormorant Garamond',serif;
+ min-height:100vh;
+}
+header{text-align:center;padding:35px 15px 20px;border-bottom:1px solid #514b40}
+header h1{font-size:clamp(32px,7vw,58px);letter-spacing:9px;margin:0}
+header p{font-family:'Special Elite',monospace;color:#948b79;letter-spacing:3px}
+main{max-width:850px;margin:35px auto;padding:15px}
+.book{
+ background:#d6c8a8;color:#28231b;
+ padding:35px;min-height:470px;
+ box-shadow:0 10px 40px #000;
+ position:relative;
+}
+.book:before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:1px solid #a99b7c}
+.page-number{text-align:center;font-family:'Special Elite';color:#82765f}
+h2{text-align:center;font-size:30px;letter-spacing:3px}
+.document{font-family:'Special Elite',monospace;white-space:pre-wrap;line-height:1.9;font-size:16px;margin:35px 10px}
+input{
+ width:100%;padding:14px;background:#eee3ca;
+ border:1px solid #766b55;font-family:'Special Elite';font-size:16px;
+}
+button{
+ padding:12px 20px;background:#29251f;color:#e5d9bd;
+ border:1px solid #85775d;cursor:pointer;
+ font-family:'Special Elite';margin-top:12px;
+}
+button:hover{background:#514636}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+.message{font-family:'Special Elite';margin-top:15px;min-height:25px}
+.hint{color:#65583f;font-style:italic;margin-top:18px}
+footer{text-align:center;color:#716a5d;padding:30px;font-family:'Special Elite';font-size:12px}
+.small{font-family:'Special Elite';font-size:12px;color:#766c59}
+#progress{height:4px;background:#38332b;margin:20px 0}
+#bar{height:4px;background:#b49c6d;width:0%;transition:.4s}
+</style>
+</head>
+<body>
+
+<header>
+<h1>ARCHIVE ZERO</h1>
+<p>THE TRUTH IS BURIED IN THE RECORDS</p>
+</header>
+
+<main>
+<div class="small" id="status">ARCHIVE ACCESS // INITIALIZING</div>
+<div id="progress"><div id="bar"></div></div>
+
+<section class="book">
+<div class="page-number" id="page">PAGE 001</div>
+<h2 id="title">THE FIRST RECORD</h2>
+<div class="document" id="question"></div>
+
+<input id="answer" placeholder="ENTER YOUR ANSWER..." autocomplete="off">
+
+<div class="controls">
+<button onclick="checkAnswer()">SUBMIT</button>
+<button onclick="showHint()">REQUEST HINT</button>
+<button onclick="resetProgress()">RESET ARCHIVE</button>
+</div>
+
+<div class="message" id="message"></div>
+<div class="hint" id="hint"></div>
+</section>
+</main>
+
+<footer>ARCHIVE ZERO // CLASSIFIED COLLECTION</footer>
+
+<script>
+const puzzles = [
+{
+q:"WKH NHB LV ERRN\n\nA message was encrypted using a Caesar shift.\nMove every letter three places backward.\n\nWhat is the key?",
+a:"BOOK",
+h:["The alphabet was shifted.","Move each letter backward.","W becomes T. H becomes E."]
+},
+{
+q:"GSV XZMWOV\n\nThe alphabet has been reversed.\nA becomes Z, B becomes Y.\n\nWhat object is hidden?",
+a:"CANDLE",
+h:["This is the Atbash cipher.","Reverse every letter.","GSV means THE."]
+},
+{
+q:".... .- -. -..\n\nA message from an unknown sender.\nDecode the Morse code.",
+a:"HAND",
+h:["Dots and dashes represent letters.","The first group is H.","The full message is a body part."]
+},
+{
+q:"01000011 01001111 01000100 01000101\n\nThe archive uses eight-bit binary characters.\nDecode the message.",
+a:"CODE",
+h:["This is binary.","Each group represents one character.","The first group is C."]
+},
+{
+q:"4D 4F 4F 4E\n\nA hexadecimal message was discovered.\nConvert it into text.",
+a:"MOON",
+h:["The message uses hexadecimal.","Convert each pair into ASCII.","The first pair is M."]
+},
+{
+q:"ELBAT\n\nThe note was written backward.\nRead it from right to left.",
+a:"TABLE",
+h:["Reverse the letters.","Start from the last character.","It is a piece of furniture."]
+},
+{
+q:"19-5-1-12\n\nA=1, B=2, C=3...\nDecode the four numbers.",
+a:"SEAL",
+h:["Use the alphabet position.","19 is S.","Read all four letters."]
+},
+{
+q:"A silent record waits.\nRemember what was lost.\nCollect every forgotten page.\nHidden answers remain.\nIn the darkness, look closer.\nVoices disappear.\nEverything has a meaning.\n\nRead the first letter of each line.",
+a:"ARCHIVE",
+h:["Look at the beginning of each line.","Take one letter from every line.","Read downward."]
+},
+{
+q:"2, 4, 8, 16, ?\n\nFind the next number.",
+a:"32",
+h:["Look at how the numbers change.","Each number is multiplied by the same value.","Multiply 16 by 2."]
+},
+{
+q:"I have many keys, but I open no doors.\nI have a space, but no room.\nYou can enter, but cannot walk inside.\n\nWhat am I?",
+a:"KEYBOARD",
+h:["Think about typing.","You use me with a computer.","I have letters and a space key."]
+},
+{
+q:"I speak without a mouth.\nI hear without ears.\nI have no body, but I appear when sound travels.\n\nWhat am I?",
+a:"ECHO",
+h:["You can hear me in a cave.","I repeat sounds.","My name has four letters."]
+},
+{
+q:"I have cities but no houses.\nI have mountains but no trees.\nI have water but no fish.\n\nWhat am I?",
+a:"MAP",
+h:["I show locations.","You might use me to navigate.","I can be folded."]
+},
+{
+q:"The more I dry, the wetter I become.\n\nWhat am I?",
+a:"TOWEL",
+h:["You use me after a shower.","I absorb water.","Five letters."]
+},
+{
+q:"I have one eye but cannot see.\n\nWhat am I?",
+a:"NEEDLE",
+h:["You may find me in a sewing kit.","Thread goes through me.","I am sharp."]
+},
+{
+q:"I travel around the world while staying in one corner.\n\nWhat am I?",
+a:"STAMP",
+h:["I am used on letters.","I stay in the corner of an envelope.","I help mail travel."]
+},
+{
+q:"I am full of holes, but I can still hold water.\n\nWhat am I?",
+a:"SPONGE",
+h:["You might use me to clean.","I absorb water.","Six letters."]
+},
+{
+q:"I have a neck but no head.\n\nWhat am I?",
+a:"BOTTLE",
+h:["You can pour water from me.","I have a cap.","Six letters."]
+},
+{
+q:"I begin and end with E, but contain only one letter.\n\nWhat am I?",
+a:"ENVELOPE",
+h:["I carry letters.","You seal me.","I begin with E."]
+},
+{
+q:"What gets bigger the more you take away from it?",
+a:"HOLE",
+h:["Think about digging.","Removing material makes it larger.","Four letters."]
+},
+{
+q:"XLII\n\nConvert this Roman numeral into a number.",
+a:"42",
+h:["X means 10.","L means 50 and I means 1.","XL is 40."]
+},
+{
+q:"00010101\n\nConvert this binary number into decimal.",
+a:"21",
+h:["Binary uses powers of two.","The active places are 16, 4 and 1.","Add them together."]
+},
+{
+q:"41 52 43 48\n\nDecode these hexadecimal ASCII values.",
+a:"ARCH",
+h:["Convert hexadecimal into text.","41 is A.","Read all four characters."]
+},
+{
+q:"FDUH\n\nA Caesar cipher was used.\nMove each letter backward by three.",
+a:"CARE",
+h:["Move every letter backward.","F becomes C.","The word means to look after someone."]
+},
+{
+q:"ZIV\n\nUse the reversed alphabet.\nA becomes Z and Z becomes A.",
+a:"ARE",
+h:["This is Atbash.","Z becomes A.","Read the three letters."]
+},
+{
+q:".... --- .--.\n\nDecode the Morse message.",
+a:"HOP",
+h:["The message uses Morse code.","The first letter is H.","It is something a rabbit can do."]
+},
+{
+q:"LISTEN\n\nRearrange these letters to create a word meaning quiet.",
+a:"SILENT",
+h:["Use all six letters.","The answer is an anagram.","It describes the absence of sound."]
+},
+{
+q:"NIGHT\n\nRearrange these letters to create another English word.",
+a:"THING",
+h:["Use all five letters.","Do not add or remove letters.","It means an object or matter."]
+},
+{
+q:"11, 13, 17, 19, ?\n\nFind the next prime number.",
+a:"23",
+h:["These are prime numbers.","A prime number has exactly two positive factors.","The next prime after 19 is the answer."]
+},
+{
+q:"1, 1, 2, 3, 5, 8, ?\n\nFind the next number.",
+a:"13",
+h:["This is the Fibonacci sequence.","Add the previous two numbers.","5 + 8 = ?"]
+},
+{
+q:"A code uses the following rule:\nA=1, B=2, C=3...\n\n3-15-4-5\n\nDecode the message.",
+a:"CODE",
+h:["Use alphabet positions.","3 is C.","The answer is something used to write instructions."]
+},
+{
+q:"Which word does not belong?\n\nAPPLE\nBANANA\nCARROT\nGRAPE\n\nFind the odd one out.",
+a:"CARROT",
+h:["Think about food categories.","Three are usually classified as fruits.","One is a vegetable."]
+},
+{
+q:"A clock shows 3:15.\nWhat is the smaller angle between its hands?",
+a:"7.5",
+h:["The minute hand is at 90 degrees.","The hour hand moves between numbers.","The smaller angle is 7.5 degrees."]
+},
+{
+q:"Find the missing letter:\n\nA, C, E, G, ?",
+a:"I",
+h:["Look at the alphabet.","Skip one letter each time.","After G comes H, then I."]
+},
+{
+q:"THE KEY IS HIDDEN IN THE FIRST LETTERS.\n\nBeneath the old stone.\nEvery record remains.\nNothing is forgotten.\nEven silence speaks.\nAlways look closer.\nTruth survives time.\nHidden history waits.\n\nRead the first letters.",
+a:"BENEA TH", 
+h:["Look at the first letter of each line.","Read downward.","There is a hidden word."]
+},
+{
+q:"You have reached the final record.\n\nThe archive was never a place.\nIt was a collection of forgotten answers.\nEvery clue led here.\n\nWhat is the name of this archive?",
+a:"ARCHIVE ZERO",
+h:["Look at the title of the website.","You have seen these words from the beginning.","Two words. The second is a number."]
+}
+];
+
+let current = Number(localStorage.getItem("archiveProgress") || 0);
+current = Math.min(Math.max(current,0),puzzles.length-1);
+let hintLevel = 0;
+
+function render(){
+ const p = puzzles[current];
+ document.getElementById("page").textContent =
+ "PAGE " + String(current+1).padStart(3,"0");
+ document.getElementById("title").textContent =
+ current===34 ? "THE FINAL RECORD" : "RECORD " + String(current+1).padStart(2,"0");
+ document.getElementById("question").textContent = p.q;
+ document.getElementById("status").textContent =
+ "ARCHIVE ACCESS // " + (current+1) + " OF " + puzzles.length;
+ document.getElementById("bar").style.width =
+ ((current)/puzzles.length*100) + "%";
+ document.getElementById("answer").value = "";
+ document.getElementById("message").textContent = "";
+ document.getElementById("hint").textContent = "";
+ hintLevel = 0;
+}
+
+function checkAnswer(){
+ const guess = document.getElementById("answer").value
+ .trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const correct = puzzles[current].a
+ .toUpperCase().replace(/[^A-Z0-9]/g,"");
+
+ if(guess === correct){
+  if(current === puzzles.length-1){
+   document.getElementById("message").textContent =
+   "ARCHIVE COMPLETE. YOU FOUND THE TRUTH.";
+   document.getElementById("bar").style.width = "100%";
+   localStorage.setItem("archiveProgress", puzzles.length);
+   return;
+  }
+  current++;
+  localStorage.setItem("archiveProgress",current);
+  document.getElementById("message").textContent = "ACCESS GRANTED.";
+  setTimeout(render,900);
+ }else{
+  document.getElementById("message").textContent = "ACCESS DENIED. TRY AGAIN.";
+ }
+}
+
+function showHint(){
+ const hints = puzzles[current].h;
+ if(hintLevel < hints.length){
+  document.getElementById("hint").textContent =
+  "HINT " + (hintLevel+1) + ": " + hints[hintLevel];
+  hintLevel++;
+ }else{
+  document.getElementById("hint").textContent =
+  "NO MORE HINTS AVAILABLE.";
+ }
+}
+
+function resetProgress(){
+ if(confirm("Reset all archive progress?")){
+  current = 0;
+  localStorage.setItem("archiveProgress",0);
+  render();
+ }
+}
+
+document.getElementById("answer").addEventListener("keydown",e=>{
+ if(e.key==="Enter") checkAnswer();
+});
+
+render();
+</script>
+</body>
+</html>
